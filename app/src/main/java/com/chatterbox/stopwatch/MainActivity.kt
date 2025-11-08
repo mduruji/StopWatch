@@ -21,12 +21,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.wear.compose.material3.AlertDialogDefaults.VerticalArrangement
 import com.chatterbox.stopwatch.ui.theme.StopWatchTheme
+import kotlinx.coroutines.delay
+import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +59,39 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun StopWatchDisplay() {
+    var time by remember { mutableLongStateOf(0L) }
+    var isRunning by remember { mutableStateOf(false) }
+    var seconds by remember { mutableLongStateOf(0L) }
+    var minutes by remember { mutableLongStateOf(0L) }
+    var hours by remember { mutableLongStateOf(0L) }
+    val displayTime = String.format(
+                                    Locale.getDefault(),
+                                "%02d:%02d:%02d",
+                                hours, minutes, seconds
+                                )
+
+
+    LaunchedEffect(isRunning) {
+        while (isRunning) {
+            delay(100L)
+            time += 100L
+
+            if (time % 1000 == 0L) {
+                seconds += 1L
+            }
+
+            if (seconds > 0 && seconds % 60 == 0L) {
+                minutes += 1L
+                seconds = 0L
+            }
+
+            if (minutes > 0 && minutes % 60 == 0L) {
+                hours += 1L
+                minutes = 0L
+            }
+        }
+    }
+
     Card(
         modifier = Modifier.height(300.dp)
                             .width(300.dp),
@@ -68,7 +109,7 @@ fun StopWatchDisplay() {
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                "00:00:000",
+                text = displayTime,
                 style = MaterialTheme.typography.displayLarge
             )
         }
@@ -82,7 +123,9 @@ fun StopWatchDisplay() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Button(
-            onClick = {},
+            onClick = {
+                isRunning = true
+            },
             shape = CircleShape,
             modifier = Modifier.size(85.dp)){
             Text("Start")
@@ -91,7 +134,9 @@ fun StopWatchDisplay() {
         Spacer(modifier = Modifier.width(8.dp))
 
         Button(
-            onClick = {},
+            onClick = {
+                isRunning = false
+            },
             shape = CircleShape,
             modifier = Modifier.size(85.dp)
         ){
@@ -101,7 +146,13 @@ fun StopWatchDisplay() {
         Spacer(modifier = Modifier.width(8.dp),)
 
         Button(
-            onClick = {},
+            onClick = {
+                isRunning = false
+                time = 0L
+                seconds = 0L
+                minutes = 0L
+                hours = 0L
+            },
             shape = CircleShape,
             modifier = Modifier.size(85.dp)
         ){
